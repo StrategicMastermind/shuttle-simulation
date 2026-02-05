@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج المحاكاة الاستراتيجي - إدارة العمليات</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 15s linear infinite; }
+        .animate-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-[#F4F7FA]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const Icons = {
+            Bus: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s1-1.33 1-3c0-4.67-3.67-8-8-8H7c-4.33 0-8 3.33-8 8 0 1.67 1 3 1 3h3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>,
+            Dashboard: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>,
+            Risk: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m14.5 9-5 5"/><path d="m9.5 9 5 5"/></svg>,
+            Leaf: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
+            User: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            Alert: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+            Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+            Target: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+            Fuel: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><path d="M4 9h11"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>,
+            Timer: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg>,
+            Navigation: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>,
+            Cpu: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>,
+            Trees: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 11V2"/><path d="m17 11-5-5-5 5"/><path d="M14 16v-2"/><path d="m16 16-2-2-2 2"/><path d="M10 16v-2"/><path d="m12 16-2-2-2 2"/><path d="M12 22v-3"/><path d="M12 19a4 4 0 0 0 4-4H8a4 4 0 0 0 4 4Z"/></svg>,
+            BarChart: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>,
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = React.useState('dashboard');
+            const [emergencyStatus, setEmergencyStatus] = React.useState('stable'); 
+            const [currentTime, setCurrentTime] = React.useState(new Date());
+            const [stats, setStats] = React.useState({ passengers: 142, onTime: 98.4, co2: 449.15, fuelSaving: 14.8 });
+
+            const [buses, setBuses] = React.useState([
+                { id: 1, x: 25, y: 35, route: "المسار 1: التغطية الشمالية", speed: 0.12, angle: 0 },
+                { id: 2, x: 65, y: 30, route: "المسار 2: التغطية الشرقية", speed: 0.10, angle: 72 },
+                { id: 3, x: 45, y: 60, route: "المسار 3: التغطية الغربية", speed: 0.08, angle: 144 },
+                { id: 4, x: 80, y: 75, route: "المسار 4: التغطية المركزية", speed: 0.18, angle: 216 },
+                { id: 5, x: 30, y: 80, route: "المسار 5: التغطية الجنوبية", speed: 0.14, angle: 288 },
+            ]);
+
+            React.useEffect(() => {
+                const simulationLoop = setInterval(() => {
+                    setCurrentTime(new Date());
+                    setBuses(prev => prev.map(bus => {
+                        if (emergencyStatus === 'active' && bus.id === 3) return bus; 
+                        const nextAngle = (bus.angle + bus.speed) % 360;
+                        const radius = 18; 
+                        const centerX = 40 + (bus.id * 6);
+                        const centerY = 45;
+                        return { ...bus, angle: nextAngle, x: centerX + radius * Math.cos(nextAngle * Math.PI / 180), y: centerY + radius * Math.sin(nextAngle * Math.PI / 180) };
+                    }));
+                }, 50);
+                return () => clearInterval(simulationLoop);
+            }, [emergencyStatus]);
+
+            const handleTriggerEmergency = () => setEmergencyStatus('active');
+            const handleResolveEmergency = () => setEmergencyStatus('resolved');
+
+            return (
+                <div className="flex h-screen overflow-hidden text-right" dir="rtl">
+                    {/* Sidebar */}
+                    <aside className="w-80 bg-[#0B1224] p-8 flex flex-col h-full relative z-50 shadow-2xl shrink-0">
+                        <div className="mb-12 text-center">
+                            <div className="bg-emerald-500 w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg text-white">
+                                <Icons.Bus />
+                            </div>
+                            <h1 className="text-white font-black text-xl">مشروع النقل الترددي</h1>
+                            <p className="text-emerald-500 text-[10px] font-bold mt-1 tracking-widest uppercase opacity-80">MODEL SIMULATION</p>
+                        </div>
+
+                        <nav className="flex-1 space-y-2 overflow-y-auto scrollbar-hide">
+                            <button onClick={() => setActiveTab('dashboard')} className={`flex items-center w-full p-4 px-6 space-x-4 space-x-reverse rounded-2xl transition-all ${activeTab === 'dashboard' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:bg-white/5'}`}>
+                                <Icons.Dashboard /><span className="font-bold mr-3 text-sm">مركز العمليات المباشر</span>
+                            </button>
+                            <button onClick={() => setActiveTab('risk')} className={`flex items-center w-full p-4 px-6 space-x-4 space-x-reverse rounded-2xl transition-all ${activeTab === 'risk' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:bg-white/5'}`}>
+                                <Icons.Risk /><span className="font-bold mr-3 text-sm">حوكمة المخاطر و SLA</span>
+                            </button>
+                            <button onClick={() => setActiveTab('green')} className={`flex items-center w-full p-4 px-6 space-x-4 space-x-reverse rounded-2xl transition-all ${activeTab === 'green' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:bg-white/5'}`}>
+                                <Icons.Leaf /><span className="font-bold mr-3 text-sm">الاستدامة والأثر البيئي</span>
+                            </button>
+                        </nav>
+
+                        <div className="mt-auto bg-slate-800/40 p-6 rounded-[2rem] border border-white/5 shadow-inner">
+                            <div className="flex items-center space-x-4 space-x-reverse mb-2">
+                                <div className="bg-emerald-500 p-2 rounded-xl text-white shadow-md flex-shrink-0"><Icons.User /></div>
+                                <div className="overflow-hidden">
+                                    <p className="text-[10px] text-slate-500 font-bold uppercase mb-0.5 tracking-tight">إدارة العمليات</p>
+                                    <p className="text-base font-black text-white leading-none truncate">تطوير الحلول الذكية</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-between border-t border-white/5 pt-3 mt-1">
+                               <span className="text-[9px] text-emerald-400 font-black uppercase tracking-widest animate-pulse">Live Tracking</span>
+                               <Icons.Cpu />
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Main Content */}
+                    <main className="flex-1 flex flex-col relative overflow-hidden bg-[#F4F7FA]">
+                        <header className="bg-white/70 backdrop-blur-xl border-b border-slate-200 p-6 px-10 flex justify-between items-center shadow-sm z-40 shrink-0">
+                            <div>
+                                <h2 className="text-2xl font-black text-slate-900 tracking-tighter truncate">
+                                    {activeTab === 'dashboard' && 'الرقابة اللحظية لحركة الأسطول'}
+                                    {activeTab === 'risk' && 'حوكمة الاستجابة والالتزام بـ SLA'}
+                                    {activeTab === 'green' && 'تقارير الاستدامة السعودية الخضراء'}
+                                </h2>
+                                <p className="text-[10px] text-slate-500 font-bold mt-1 uppercase tracking-widest leading-none flex items-center">
+                                    <span className="ml-2"><Icons.Timer /></span> تحديث حي: {currentTime.toLocaleTimeString('ar-SA')} | الرياض
+                                </p>
+                            </div>
+                            <div className="flex items-center space-x-6 space-x-reverse shrink-0">
+                                <div className="bg-white p-2 px-6 rounded-2xl border border-slate-100 text-center shadow-sm">
+                                    <p className="text-[9px] text-slate-400 font-black uppercase mb-0.5 tracking-tighter leading-none">نسبة الانضباط</p>
+                                    <p className="text-lg font-black text-emerald-600 tabular-nums">%{stats.onTime}</p>
+                                </div>
+                                <div className="bg-[#0B1224] text-white px-8 py-3.5 rounded-2xl text-sm font-black shadow-xl flex items-center">
+                                    <div className="w-2 h-2 bg-emerald-400 rounded-full animate-ping ml-3"></div> {stats.passengers} موظف مسجل
+                                </div>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto p-10 relative scrollbar-hide z-10">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                                {[
+                                    { label: 'وفر الكربون', value: stats.co2.toFixed(1) + ' كجم', icon: <Icons.Leaf />, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+                                    { label: 'كفاءة المسار', value: stats.fuelSaving + '%', icon: <Icons.Fuel />, color: 'text-blue-600', bg: 'bg-blue-50' },
+                                    { label: 'دقة GPS', value: '98.4%', icon: <Icons.Target />, color: 'text-amber-600', bg: 'bg-amber-50' },
+                                    { label: 'جاهزية النظام', value: '100%', icon: <Icons.Check />, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+                                ].map((item, i) => (
+                                    <div key={i} className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center space-x-5 space-x-reverse group hover:shadow-lg transition-all duration-300 overflow-hidden">
+                                        <div className={`${item.bg} ${item.color} p-4 rounded-2xl flex-shrink-0 group-hover:scale-110 transition-transform`}>{item.icon}</div>
+                                        <div className="overflow-hidden">
+                                            <p className="text-[9px] text-slate-400 font-black uppercase mb-0.5 tracking-tighter truncate leading-none">{item.label}</p>
+                                            <p className="text-xl font-black text-slate-800 tabular-nums truncate leading-none mt-1">{item.value}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {activeTab === 'dashboard' && (
+                                <div className="space-y-8 animate-in duration-700 h-full overflow-hidden">
+                                    <div className="bg-white rounded-[3rem] p-10 shadow-xl border border-white h-[550px] relative overflow-hidden group">
+                                        <div className="absolute top-8 right-8 z-20">
+                                            <div className="bg-slate-900/90 text-white px-5 py-2 rounded-2xl flex items-center border border-white/10 shadow-2xl backdrop-blur-md">
+                                                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-ping ml-3"></div>
+                                                <span className="text-[10px] font-black uppercase tracking-widest italic leading-none">Live Monitoring</span>
+                                            </div>
+                                        </div>
+                                        <div className="absolute inset-0 opacity-[0.06] pointer-events-none p-10 flex items-center justify-center">
+                                            <svg className="w-full h-full" viewBox="0 0 800 600" stroke="currentColor" fill="none">
+                                                <circle cx="400" cy="300" r="280" strokeWidth="2" strokeDasharray="15 15" />
+                                                <circle cx="400" cy="300" r="140" strokeWidth="4" />
+                                                <path d="M50 300 H 750 M 400 50 V 550" strokeWidth="1" />
+                                            </svg>
+                                        </div>
+                                        {buses.map(bus => (
+                                            <div key={bus.id} className="absolute transition-all duration-700 ease-linear" style={{ top: `${bus.y}%`, left: `${bus.x}%`, zIndex: 30 }}>
+                                                <div className="relative group/bus cursor-pointer flex flex-col items-center">
+                                                    <div className={`p-4 rounded-[1.25rem] shadow-2xl transition-all border-2 ${emergencyStatus === 'active' && bus.id === 3 ? 'bg-red-500 animate-pulse border-red-200 scale-125 shadow-red-500/30' : 'bg-white border-emerald-500 hover:scale-110 shadow-emerald-500/20'}`}>
+                                                        <Icons.Bus />
+                                                    </div>
+                                                    <span className="mt-2 bg-slate-900 text-white text-[8px] px-3 py-1 rounded-full font-bold opacity-0 group-hover/bus:opacity-100 transition-all whitespace-nowrap shadow-xl border border-white/10">{bus.route}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div className="absolute bottom-10 right-10 bg-slate-900 text-white p-8 rounded-[2.5rem] shadow-2xl max-w-[300px] border border-white/5 text-right">
+                                            <h5 className="text-sm font-black mb-3 text-emerald-400 italic leading-none flex items-center justify-end"><span className="ml-2">مركز العمليات الرئيسي</span> <Icons.Navigation /></h5>
+                                            <p className="text-[10px] text-slate-400 font-bold italic mb-0 leading-relaxed">حوكمة تشغيلية تضمن الالتزام بالمسارات الاستراتيجية ومعايير الجودة المعتمدة.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'risk' && (
+                                <div className="animate-in duration-700 h-full overflow-hidden">
+                                    <div className="bg-white rounded-[4rem] p-12 shadow-xl border border-slate-100 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 bg-red-600 text-white px-12 py-3 rounded-br-[2.5rem] text-[10px] font-black uppercase shadow-xl z-20">SLA LIVE CHALLENGE</div>
+                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-16 items-center">
+                                            <div className="text-right overflow-hidden">
+                                                <div className="bg-red-50 p-10 rounded-[3rem] border-2 border-red-100 mb-10 shadow-inner relative overflow-hidden flex flex-col items-center">
+                                                    <div className="text-red-500 mb-6 scale-150 transform shrink-0"><Icons.Alert /></div>
+                                                    <h4 className="text-red-900 font-black text-3xl mb-4 italic tracking-tighter leading-tight text-center">حوكمة مخاطر النقل الترددي</h4>
+                                                    <p className="text-red-800 text-lg font-medium leading-relaxed tracking-tight text-center">اختبار فاعلية إدارة المخاطر المذكورة في وثيقة طلب المقترح (RFP) لضمان استمرارية الخدمة.</p>
+                                                </div>
+                                                <div className="flex gap-5">
+                                                    <button onClick={handleTriggerEmergency} className={`flex-1 ${emergencyStatus === 'active' ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/20'} py-6 rounded-[2.5rem] font-black text-base shadow-2xl transition-all`}>محاكاة عطل تشغيلي</button>
+                                                    <button onClick={handleResolveEmergency} className={`flex-1 ${emergencyStatus !== 'active' ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'} py-6 rounded-[2.5rem] font-black text-base shadow-2xl transition-all`}>تفعيل البديل</button>
+                                                </div>
+                                            </div>
+                                            <div className="relative text-right overflow-hidden">
+                                                <div className="space-y-12 pr-14 border-r-4 border-slate-100 py-4">
+                                                    <div className={`transition-all duration-700 ${emergencyStatus !== 'stable' ? 'opacity-100 translate-x-0' : 'opacity-15 translate-x-5'}`}>
+                                                        <p className="text-[11px] font-black text-slate-400 mb-1 tracking-widest italic uppercase">07:10 صباحاً</p>
+                                                        <p className="text-2xl font-black text-slate-800 italic tracking-tighter leading-tight">رصد تنبيه IVMS Engine Fault آلياً</p>
+                                                    </div>
+                                                    <div className={`transition-all duration-1000 ${emergencyStatus === 'resolved' ? 'opacity-100 translate-x-0' : 'opacity-15 translate-x-5'}`}>
+                                                        <p className="text-[11px] font-black text-slate-400 mb-1 tracking-widest italic uppercase">07:40 صباحاً</p>
+                                                        <p className="text-2xl font-black text-slate-800 italic tracking-tighter leading-tight italic underline decoration-emerald-500 decoration-4 underline-offset-8">إتمام استبدال الأصول خلال 30 دقيقة</p>
+                                                    </div>
+                                                </div>
+                                                {emergencyStatus === 'resolved' && (
+                                                    <div className="mt-12 bg-emerald-600 p-10 rounded-[3.5rem] text-white flex items-center justify-between shadow-2xl animate-in zoom-in border border-emerald-400 shadow-emerald-500/20">
+                                                        <div className="text-right overflow-hidden">
+                                                            <p className="text-[10px] font-black uppercase opacity-70 mb-1.5 leading-none tracking-widest">SLA PERFORMANCE RESULT</p>
+                                                            <p className="text-2xl font-black italic tracking-tighter italic leading-none">تحقيق امتثال كامل (100%)</p>
+                                                            <p className="text-[11px] font-bold mt-2 text-emerald-100">وفر 15 دقيقة من المهلة القصوى.</p>
+                                                        </div>
+                                                        <div className="p-4 bg-white/20 rounded-3xl shrink-0 mr-4"><Icons.Check /></div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'green' && (
+                                <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 animate-in duration-1000 overflow-hidden">
+                                    <div className="bg-gradient-to-br from-emerald-600 to-[#064E3B] p-16 rounded-[5rem] text-white shadow-2xl relative overflow-hidden group text-right flex flex-col">
+                                        <div className="bg-white/10 p-6 rounded-[2.5rem] w-fit mb-12 shadow-2xl backdrop-blur-md shrink-0 self-start text-white"><Icons.Trees /></div>
+                                        <h3 className="text-4xl font-black mb-6 italic opacity-90 underline underline-offset-8 decoration-emerald-400 leading-tight">الاستدامة السعودية الخضراء</h3>
+                                        <div className="flex items-baseline mb-12 flex-wrap">
+                                            <span className="text-[10rem] font-black tabular-nums tracking-tighter leading-none">{stats.co2.toFixed(0)}</span>
+                                            <span className="text-3xl font-light mr-8 opacity-60 italic tracking-widest uppercase whitespace-nowrap">كجم CO2 / شهر</span>
+                                        </div>
+                                        <p className="text-xl font-medium leading-relaxed mt-auto max-w-lg italic text-emerald-100/70 border-r-8 border-emerald-500/50 pr-8 tracking-tight leading-relaxed">
+                                            "يساهم هذا النموذج في خفض الانبعاثات الكربونية بنسبة 65%، محققاً مستهدفات الاستدامة في رؤية المملكة 2030."
+                                        </p>
+                                        <div className="absolute -bottom-40 -left-40 opacity-[0.1] group-hover:scale-150 transition-transform duration-[20s] rotate-12 flex-shrink-0 text-white"><Icons.Leaf /></div>
+                                    </div>
+
+                                    <div className="grid grid-rows-2 gap-10 flex-shrink-0 overflow-hidden">
+                                        <div className="bg-white p-14 rounded-[4.5rem] border border-slate-100 shadow-2xl flex items-center space-x-12 space-x-reverse relative overflow-hidden group hover:shadow-blue-500/10 transition-shadow">
+                                            <div className="bg-blue-600 p-10 rounded-[3rem] text-white shadow-2xl flex-shrink-0 group-hover:rotate-12 transition-transform duration-700">
+                                                <Icons.Fuel />
+                                            </div>
+                                            <div className="text-right overflow-hidden flex-1">
+                                                <h4 className="text-3xl font-black text-slate-900 tracking-tighter italic leading-none truncate">كفاءة استهلاك الوقود</h4>
+                                                <p className="text-6xl font-black text-blue-600 mt-4 tabular-nums tracking-tighter leading-none flex-shrink-0">+{stats.fuelSaving}%</p>
+                                                <p className="text-[10px] text-slate-400 font-black mt-4 uppercase tracking-widest italic leading-none underline decoration-blue-100 underline-offset-4 tracking-tighter italic truncate">AI Route Optimization Result</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-white p-14 rounded-[4.5rem] border border-slate-100 shadow-2xl relative group overflow-hidden flex flex-col">
+                                            <h3 className="font-black text-slate-800 mb-12 flex items-center text-2xl tracking-tighter italic border-b border-slate-50 pb-6 uppercase tracking-widest text-right italic leading-none shrink-0 self-start">
+                                                وفر الانبعاثات التراكمي <span className="mr-3 text-emerald-600"><Icons.BarChart /></span>
+                                            </h3>
+                                            <div className="flex items-end justify-between h-full px-10 relative z-10 pb-4">
+                                                {[45, 65, 55, 90, 80, 100].map((val, i) => (
+                                                    <div key={i} className="flex flex-col items-center w-14 group/bar h-full justify-end">
+                                                        <div className="w-full bg-slate-50 rounded-[1.25rem] group-hover/bar:bg-emerald-500 transition-all duration-1000 relative overflow-hidden shadow-inner border border-slate-100" style={{ height: val + "%" }}>
+                                                            <div className="absolute bottom-0 left-0 w-full bg-emerald-400 opacity-20 group-hover/bar:h-full transition-all duration-700 h-0"></div>
+                                                        </div>
+                                                        <span className="text-[9px] font-black text-slate-400 mt-4 uppercase tracking-widest italic group-hover/bar:text-emerald-600 leading-none shrink-0">M-0{i+1}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
